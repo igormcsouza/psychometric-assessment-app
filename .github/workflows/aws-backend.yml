@@ -41,6 +41,10 @@ jobs:
           cp -R app lambda_function.py package/
           (cd package && zip -qr ../backend-lambda.zip .)
       - name: Create or update stack
+        env:
+          OPENAI_API_KEY_SSM_PARAM: ${{ vars.OPENAI_API_KEY_SSM_PARAM || '/shared/openai-api-key' }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-5.5' }}
+          OPENAI_TIMEOUT_SECONDS: ${{ vars.OPENAI_TIMEOUT_SECONDS || '15' }}
         run: |
           aws cloudformation deploy \
             --stack-name "$STACK" \
@@ -49,9 +53,9 @@ jobs:
             --no-fail-on-empty-changeset \
             --tags project=psychometric-assessment \
             --parameter-overrides \
-              OpenAIApiKey="${{ secrets.OPENAI_API_KEY }}" \
-              OpenAIModel="${{ vars.OPENAI_MODEL || 'gpt-5.5' }}" \
-              OpenAITimeoutSeconds="${{ vars.OPENAI_TIMEOUT_SECONDS || '15' }}"
+              "OpenAIApiKeyParamName=$OPENAI_API_KEY_SSM_PARAM" \
+              "OpenAIModel=$OPENAI_MODEL" \
+              "OpenAITimeoutSeconds=$OPENAI_TIMEOUT_SECONDS"
       - name: Upload code
         run: |
           aws lambda update-function-code --function-name "$STACK" \

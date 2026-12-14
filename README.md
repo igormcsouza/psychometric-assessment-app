@@ -23,7 +23,9 @@ The backend (Lambda + public Function URL, `sa-east-1`) only exists while you ne
 
 ### One-time setup
 
-Repo secrets: `AWS_ROLE_ARN` (role below), `OPENAI_API_KEY`. Optional repo variables: `OPENAI_MODEL` (default `gpt-5.5`), `OPENAI_TIMEOUT_SECONDS` (default `15`).
+Repo secrets: `AWS_ROLE_ARN` (role below). Optional repo variables: `OPENAI_API_KEY_SSM_PARAM` (default `/shared/openai-api-key`), `OPENAI_MODEL` (default `gpt-5.5`), `OPENAI_TIMEOUT_SECONDS` (default `15`).
+
+The Lambda reads the OpenAI API key at cold start from SSM Parameter Store (`SecureString` at `OPENAI_API_KEY_SSM_PARAM` in `sa-east-1`, defaulting to the account-shared `/shared/openai-api-key` parameter) instead of storing the secret in plaintext Lambda environment variables.
 
 IAM role (account `693473496042`) with OIDC trust for `token.actions.githubusercontent.com` (audience `sts.amazonaws.com`, `sub` = `repo:igormcsouza/psychometric-assessment-app:ref:refs/heads/main`; use a different ref if you run it from another branch). Permissions, scoped to this stack:
 

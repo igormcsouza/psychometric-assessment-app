@@ -2,9 +2,11 @@ AWSTemplateFormatVersion: "2010-09-09"
 Description: Psychometric assessment backend (Lambda + public Function URL). Code is pushed by the workflow after the stack exists.
 
 Parameters:
-  OpenAIApiKey:
+  OpenAIApiKeyParamName:
     Type: String
-    NoEcho: true
+    Default: /shared/openai-api-key
+    AllowedPattern: ^/.*
+    ConstraintDescription: Must be an SSM parameter path starting with / (e.g. /shared/openai-api-key).
   OpenAIModel:
     Type: String
     Default: gpt-5.5
@@ -36,6 +38,19 @@ Resources:
               - Effect: Allow
                 Action: [logs:CreateLogStream, logs:PutLogEvents]
                 Resource: !Sub "${LogGroup.Arn}:*"
+        - PolicyName: ssm-openai-api-key
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${OpenAIApiKeyParamName}"
+              - Effect: Allow
+                Action: kms:Decrypt
+                Resource: "*"
+                Condition:
+                  StringEquals:
+                    kms:ViaService: !Sub "ssm.${AWS::Region}.amazonaws.com"
 
   Function:
     Type: AWS::Lambda::Function
@@ -50,7 +65,7 @@ Resources:
       Role: !GetAtt Role.Arn
       Environment:
         Variables:
-          OPENAI_API_KEY: !Ref OpenAIApiKey
+          OPENAI_API_KEY_SSM_PARAM: !Ref OpenAIApiKeyParamName
           OPENAI_MODEL: !Ref OpenAIModel
           OPENAI_TIMEOUT_SECONDS: !Ref OpenAITimeoutSeconds
           DEBUG: "false"
