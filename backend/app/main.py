@@ -48,10 +48,11 @@ app.include_router(router)
 async def log_startup() -> None:
     debug_enabled = _is_debug_enabled()
     logger.debug(
-        "Backend starting. debug=%s openai_model=%s openai_timeout_seconds=%s",
+        "Backend starting. debug=%s openai_model=%s openai_timeout_seconds=%s openai_api_key_ssm_param=%s",
         debug_enabled,
         os.getenv("OPENAI_MODEL", "gpt-5.5") or "gpt-5.5",
         os.getenv("OPENAI_TIMEOUT_SECONDS", "15") or "15",
+        os.getenv("OPENAI_API_KEY_SSM_PARAM", "") or "<unset>",
     )
     if debug_enabled:
         route_paths = [

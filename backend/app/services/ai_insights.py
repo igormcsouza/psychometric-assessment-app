@@ -8,6 +8,7 @@ from typing import Final
 from openai import OpenAI, OpenAIError
 
 from app.services.scoring import BIG_FIVE_TRAITS
+from app.services.ssm import get_secret_parameter
 
 DEFAULT_OPENAI_MODEL: Final[str] = "gpt-5.5"
 DEFAULT_TIMEOUT_SECONDS: Final[float] = 15.0
@@ -33,6 +34,11 @@ TRAIT_DESCRIPTIONS: Final[dict[str, str]] = {
 
 
 def _get_openai_api_key() -> str | None:
+    ssm_param = os.getenv("OPENAI_API_KEY_SSM_PARAM", "").strip()
+    if ssm_param:
+        api_key = get_secret_parameter(ssm_param)
+        return api_key.strip() if api_key and api_key.strip() else None
+
     api_key = os.getenv("OPENAI_API_KEY", "").strip()
     return api_key or None
 
@@ -270,7 +276,7 @@ def _validate_ai_interpretation(payload: object) -> dict[str, object]:
 def generate_ai_interpretation(scores: dict[str, int]) -> dict[str, object] | None:
     api_key = _get_openai_api_key()
     if not api_key:
-        logger.debug("OPENAI_API_KEY is not set; using deterministic fallback.")
+        logger.debug("OpenAI API key is not configured; using deterministic fallback.")
         return None
 
     client = OpenAI(api_key=api_key, timeout=_get_timeout_seconds())

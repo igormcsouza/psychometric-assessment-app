@@ -30,6 +30,7 @@ def test_interpret_scores_rejects_missing_traits():
 
 
 def test_interpret_scores_uses_deterministic_fallback_without_openai_key(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY_SSM_PARAM", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 
     result = interpret_scores(

@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Backend for a Big Five psychometric assessment"
 requires-python = ">=3.11"
 dependencies = [
+  "boto3>=1.34",
   "fastapi>=0.115",
   "mangum>=0.17",
   "uvicorn>=0.30",
